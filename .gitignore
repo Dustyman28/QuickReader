@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+/vendor/
+/QuickReader/
+/简阅/
+/预览/
+/tests/
+/publish/
+/artifacts/
+*.zip
