@@ -2,9 +2,17 @@
 
 QuickReader 是一款面向 Windows 的只读 Markdown 阅读器。打开一篇笔记，左侧就会列出同目录的文档。展开多个文件夹后，可以在同一窗口切换阅读。
 
+## 直接下载（Windows x64）
+
+**[下载 QuickReader.exe](https://github.com/Dustyman28/QuickReader/releases/latest/download/QuickReader.exe)** · [查看发布记录](https://github.com/Dustyman28/QuickReader/releases)
+
+下载后双击运行，拖入 Markdown 文件或文件夹即可阅读。单文件版自带 .NET，无需安装 SDK、运行时或解压源码。首次启动会把部分运行组件释放到本机临时目录。
+
+需要右键打开时，将 EXE 放在固定位置，点击窗口右上角 **••• → 添加资源管理器右键菜单**。同一菜单也可以移除该功能。
+
 ![QuickReader 展开多层文件夹并阅读中文示例](docs/tree.png)
 
-## 从源码运行
+## 从源码运行（开发者可选）
 
 在 Windows 上安装 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)，然后在 PowerShell 中执行以下命令。首次构建需要从 NuGet 下载 Markdig。
 
@@ -16,7 +24,15 @@ dotnet run --project Reader.csproj -- ".\示例.md"
 
 如果通过 GitHub 的 **Code → Download ZIP** 下载源码，请先解压，在包含 `Reader.csproj` 的目录打开 PowerShell，执行最后一行即可。
 
-## 生成桌面程序
+## 构建单文件版
+
+在源码根目录中运行以下命令。生成的 `publish/portable/QuickReader.exe` 可独立运行。
+
+```powershell
+dotnet publish Reader.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o ./publish/portable
+```
+
+## 构建依赖本机运行时的目录版
 
 在项目根目录执行以下命令，生成程序并启动。
 
@@ -51,11 +67,9 @@ dotnet publish Reader.csproj -c Release -o .\publish
 
 ### 资源管理器右键菜单（可选）
 
-1. 将发布目录放在打算长期使用的位置，双击与 `QuickReader.exe` 同目录的 `添加右键菜单.cmd`。
-2. 右键单击 Markdown 文件、文件夹或文件夹空白处，选择 **通过 QuickReader 打开**。如果菜单中没有显示，可查看“显示更多选项”。
-3. 如需移除，双击 `移除右键菜单.cmd`。移动程序前先移除菜单，移动后在新位置重新添加。
+单文件版和目录版均可在右上角 **•••** 中添加或移除菜单。右键单击 Markdown 文件、文件夹或文件夹空白处，选择 **通过 QuickReader 打开**。如果菜单中没有显示，可查看“显示更多选项”。
 
-脚本仅修改当前用户的 `HKEY_CURRENT_USER\Software\Classes`，保留原有的默认打开方式。
+菜单仅对当前用户生效，保留原有的默认打开方式。移动程序后，在新位置重新添加菜单。删除程序前，请先移除菜单。目录版还可使用随附的 `添加右键菜单.cmd` 和 `移除右键菜单.cmd`。
 
 ### 命令行打开
 

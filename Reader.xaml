@@ -21,6 +21,7 @@
   </Style>
  </Window.Resources>
  <Grid Background="{DynamicResource Paper}">
+  <Button Click="More" ToolTip="更多选项" Content="•••" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12,8" Visibility="{Binding Visibility, ElementName=Home}"/>
   <StackPanel x:Name="Home" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,30">
    <Canvas Width="244" Height="118">
     <Ellipse Fill="#E6F3EF" Width="114" Height="114" Canvas.Left="65"/>
@@ -52,6 +53,7 @@
       <Button x:Name="SizeLabel" Click="Reset" ToolTip="恢复字号 (Ctrl+0)" Foreground="{DynamicResource Muted}"/>
       <Button Click="Larger" Content="A+" ToolTip="放大 (Ctrl++)"/>
       <Button x:Name="Theme" Click="Toggle" FontFamily="Segoe MDL2 Assets" ToolTip="切换深浅色"/>
+      <Button Click="More" ToolTip="更多选项" Content="•••"/>
      </StackPanel>
      <TextBlock x:Name="Filename" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="14,0" FontWeight="SemiBold"/>
     </DockPanel>
