@@ -1,6 +1,8 @@
 # QuickReader
 
-QuickReader 是一款面向 Windows 的只读 Markdown 阅读器。打开一篇笔记，左侧就会列出同目录的文档。展开多个文件夹后，可以在同一窗口切换阅读。
+QuickReader 是一款由 **AI（OpenAI Codex）生成的轻量级 Markdown 只读阅读器**，适用于 Windows。你可以浏览和搜索本地文档，阅读器不会修改原文件。
+
+打开一篇笔记，左侧文件树会列出同目录的 Markdown 文档。单击文件夹即可展开或折叠，切换文章时会保留已展开的分支。QuickReader 使用原生 WPF 控件排版，按需读取子目录，无需启动内嵌浏览器。
 
 ## 直接下载（Windows x64）
 
