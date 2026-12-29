@@ -122,7 +122,7 @@
    </Border>
    <Grid>
    <TextBlock x:Name="EmptyFolder" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Text="此文件夹中没有 Markdown 文件"/>
-   <FlowDocumentScrollViewer x:Name="PageView" IsToolBarVisible="False" VerticalScrollBarVisibility="Auto" Background="Transparent"/>
+   <FlowDocumentScrollViewer x:Name="PageView" PreviewMouseWheel="ScrollDocument" IsToolBarVisible="False" VerticalScrollBarVisibility="Auto" Background="Transparent"/>
    </Grid>
   </DockPanel>
   <TextBlock x:Name="Status" HorizontalAlignment="Center" VerticalAlignment="Bottom" Background="{DynamicResource Wash}" Padding="12,6" Visibility="Collapsed"/>

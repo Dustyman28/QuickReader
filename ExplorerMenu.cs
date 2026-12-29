@@ -33,6 +33,7 @@ public partial class Reader
         {
             bool remove = Array.TrueForAll(Targets, Registered);
             var menu = new ContextMenu { PlacementTarget = (Button)sender, Placement = PlacementMode.Bottom };
+            menu.Items.Add(WheelMenu());
             var explorer = new MenuItem { Header = remove ? "移除资源管理器右键菜单" : "添加资源管理器右键菜单" };
             explorer.Click += (_, _) => ConfigureExplorer(remove);
             menu.Items.Add(explorer);

@@ -4,7 +4,7 @@
     <UseWPF>true</UseWPF>
     <OutputType>WinExe</OutputType>
     <AssemblyName>QuickReader</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <ApplicationIcon>book.ico</ApplicationIcon>
     <RestoreSources Condition="'$(SelfContained)' != 'true' and Exists('vendor\Markdig.0.41.3.nupkg')">$(MSBuildProjectDirectory)\vendor</RestoreSources>
     <RestorePackagesPath>$(MSBuildProjectDirectory)\obj\packages</RestorePackagesPath>
@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Markdig" Version="0.41.3"/>
+    <EmbeddedResource Include="LICENSE" LogicalName="Notice.QuickReader MIT License"/>
     <EmbeddedResource Include="Markdig-LICENSE.txt" LogicalName="Notice.Markdig"/>
   </ItemGroup>
   <ItemGroup Condition="'$(SelfContained)' == 'true'">
@@ -20,7 +21,7 @@
     <EmbeddedResource Include="$(MSBuildSDKsPath)\..\..\..\ThirdPartyNotices.txt" LogicalName="Notice.NET Third-party notices"/>
   </ItemGroup>
   <ItemGroup Condition="'$(PublishSingleFile)' != 'true'">
-    <None Update="Markdig-LICENSE.txt;示例.md" CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="LICENSE;Markdig-LICENSE.txt;示例.md" CopyToOutputDirectory="PreserveNewest"/>
     <None Update="scripts\*.ps1;scripts\*.cmd" TargetPath="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>
