@@ -84,4 +84,10 @@ dotnet publish Reader.csproj -c Release -o .\publish
 
 ## 技术实现
 
-界面使用 C# 和 WPF，Markdown 由 [Markdig](https://github.com/xoofx/markdig) 解析为 WPF 文档。子文件夹在首次展开时读取。第三方库许可见 [Markdig-LICENSE.txt](Markdig-LICENSE.txt)。
+界面使用 C# 和 WPF，Markdown 由 [Markdig](https://github.com/xoofx/markdig) 解析为 WPF 文档。子文件夹在首次展开时读取。
+
+## 开源协议
+
+QuickReader 采用 [MIT 开源协议](LICENSE)，版权所有 © 2026 Dustyman28。
+
+第三方依赖保留各自的许可。Markdown 解析库 Markdig 采用 [BSD 2-Clause 协议](Markdig-LICENSE.txt)。
