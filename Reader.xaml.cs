@@ -27,6 +27,8 @@ public partial class Reader : Window
     {
         InitializeComponent();
         Palette();
+        PreviewMouseDown += (_, _) => StopScrolling();
+        Closed += (_, _) => StopScrolling();
         PageView.SizeChanged += (_, _) => Margins();
         PreviewDragOver += (_, e) =>
         {
@@ -40,6 +42,7 @@ public partial class Reader : Window
         };
         PreviewKeyDown += (_, e) =>
         {
+            StopScrolling();
             if (e.Key == Key.O && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
             {
                 e.Handled = true;
@@ -142,6 +145,8 @@ public partial class Reader : Window
             bool loadSiblings = !fromList && IsMarkdown(file);
             if (loadSiblings) Side.Visibility = Visibility.Collapsed;
             else if (Side.Visibility == Visibility.Visible) BuildOutline();
+            bool switching = !SamePath(currentFile, file);
+            StopScrolling();
             currentFile = file;
             if (!loadSiblings) SelectCurrent();
             EmptyFolder.Visibility = Visibility.Collapsed;
@@ -154,7 +159,7 @@ public partial class Reader : Window
             Resize(size);
             Margins();
             PageView.Focus();
-            doc.Blocks.FirstBlock?.BringIntoView();
+            if (switching) ResetDocumentScroll();
             if (loadSiblings)
             {
                 Status.Visibility = Visibility.Collapsed;

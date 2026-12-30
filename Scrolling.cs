@@ -4,6 +4,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Diagnostics;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 public partial class Reader
@@ -11,7 +13,11 @@ public partial class Reader
     const string Preferences = @"HKEY_CURRENT_USER\Software\QuickReader";
     const string SpeedKey = "WheelSpeed";
     int wheelSpeed = ReadWheelSpeed();
-    double? wheelTarget;
+    ScrollViewer movingView;
+    double wheelTarget, wheelPosition, wheelVelocity;
+    long lastFrame;
+
+    ScrollViewer DocumentScroll => PageView.Template?.FindName("PART_ContentHost", PageView) as ScrollViewer;
 
     static int ReadWheelSpeed()
     {
@@ -50,19 +56,72 @@ public partial class Reader
 
     void ScrollDocument(object sender, MouseWheelEventArgs e)
     {
-        if (Keyboard.Modifiers != ModifierKeys.None || wheelSpeed == 1 || PageView.Document == null) return;
+        if (Keyboard.Modifiers != ModifierKeys.None || PageView.Document == null || e.Delta == 0) return;
         int lines = SystemParameters.WheelScrollLines;
-        if (lines <= 0 || PageView.Template.FindName("PART_ContentHost", PageView) is not ScrollViewer scroll ||
-            scroll.ScrollableHeight <= 0) return;
+        var scroll = DocumentScroll;
+        if (lines <= 0 || scroll == null || scroll.ScrollableHeight <= 0) return;
 
-        // WPF uses 16 device-independent pixels per scroll line. Respect partial wheel deltas.
+        // WPF uses 16 device-independent pixels per line. Keep partial wheel deltas.
         double distance = Math.Min(16.0 * lines * wheelSpeed, scroll.ViewportHeight * 0.9);
-        // ScrollViewer applies offsets at layout time. Accumulate bursts before that pass.
-        if (wheelTarget == null)
-            Dispatcher.InvokeAsync(() => wheelTarget = null, DispatcherPriority.Input);
-        wheelTarget = Math.Clamp((wheelTarget ?? scroll.VerticalOffset) - distance * e.Delta / Mouse.MouseWheelDeltaForOneLine,
-            0, scroll.ScrollableHeight);
-        scroll.ScrollToVerticalOffset(wheelTarget.Value);
+        double delta = -distance * e.Delta / Mouse.MouseWheelDeltaForOneLine;
         e.Handled = true;
+        if (movingView != scroll)
+        {
+            StopScrolling();
+            wheelPosition = wheelTarget = scroll.VerticalOffset;
+            lastFrame = Stopwatch.GetTimestamp();
+            movingView = scroll;
+            CompositionTarget.Rendering += ScrollFrame;
+        }
+
+        // A reversal cancels the unfinished distance in the old direction.
+        if ((wheelTarget - wheelPosition) * delta < 0)
+        {
+            wheelTarget = wheelPosition = scroll.VerticalOffset;
+            wheelVelocity = 0;
+            lastFrame = Stopwatch.GetTimestamp();
+        }
+        wheelTarget = Math.Clamp(wheelTarget + delta, 0, scroll.ScrollableHeight);
+    }
+
+    void ScrollFrame(object sender, EventArgs e)
+    {
+        var scroll = movingView;
+        if (scroll == null) return;
+        long now = Stopwatch.GetTimestamp();
+        double elapsed = Stopwatch.GetElapsedTime(lastFrame, now).TotalMilliseconds;
+        lastFrame = now;
+
+        // Critically damped motion keeps velocity continuous across wheel events.
+        const double responseMs = 26;
+        wheelTarget = Math.Min(wheelTarget, scroll.ScrollableHeight);
+        double offset = wheelPosition - wheelTarget;
+        double decay = Math.Exp(-elapsed / responseMs);
+        double change = (wheelVelocity + offset / responseMs) * elapsed;
+        wheelPosition = wheelTarget + (offset + change) * decay;
+        wheelVelocity = (wheelVelocity - change / responseMs) * decay;
+        bool done = Math.Abs(wheelTarget - wheelPosition) < 0.5;
+        scroll.ScrollToVerticalOffset(done ? wheelTarget : wheelPosition);
+        if (done) StopScrolling();
+    }
+
+    void StopScrolling()
+    {
+        if (movingView == null) return;
+        CompositionTarget.Rendering -= ScrollFrame;
+        movingView = null;
+        wheelVelocity = 0;
+    }
+
+    void ResetDocumentScroll()
+    {
+        // Focus and FlowDocument layout may enqueue their own scrolling commands.
+        var document = PageView.Document;
+        DocumentScroll?.ScrollToTop();
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (PageView.Document == document && movingView == null)
+                DocumentScroll?.ScrollToTop();
+        }, DispatcherPriority.Loaded);
     }
 }

@@ -271,6 +271,7 @@ public partial class Reader
             }
             currentFile = null;
             active = null;
+            StopScrolling();
             PageView.Document = null;
             Contents.Children.Clear();
             headings.Clear();

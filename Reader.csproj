@@ -4,7 +4,7 @@
     <UseWPF>true</UseWPF>
     <OutputType>WinExe</OutputType>
     <AssemblyName>QuickReader</AssemblyName>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <ApplicationIcon>book.ico</ApplicationIcon>
     <RestoreSources Condition="'$(SelfContained)' != 'true' and Exists('vendor\Markdig.0.41.3.nupkg')">$(MSBuildProjectDirectory)\vendor</RestoreSources>
     <RestorePackagesPath>$(MSBuildProjectDirectory)\obj\packages</RestorePackagesPath>
